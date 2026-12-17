@@ -1,0 +1,882 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>First Sourdough Bakes</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: single reading column; tab switch between two recipes; each recipe = overview facts, ingredients, schedule, then numbered steps with hands-on/waiting chips */
+:root{
+  --bg:#f6f5f1;
+  --surface:#ffffff;
+  --ink:#2b2622;
+  --muted:#6d655c;
+  --line:#e2ddd4;
+  --rye:#5b3f2a;
+  --accent:#4f7a5a;
+  --accent-soft:#e3ede4;
+  --warn:#9a5b12;
+  --warn-soft:#f7ecd9;
+  --wait:#5a6a8a;
+  --wait-soft:#e6eaf2;
+  --font-display:"Young Serif", Georgia, serif;
+  --font-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1916; --surface:#24211d; --ink:#ece6dc; --muted:#a69d91; --line:#3a352f;
+    --rye:#d9b48f; --accent:#86b892; --accent-soft:#26352a; --warn:#e2a95c; --warn-soft:#3a2e1c;
+    --wait:#a3b4d6; --wait-soft:#262c38;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1916; --surface:#24211d; --ink:#ece6dc; --muted:#a69d91; --line:#3a352f;
+  --rye:#d9b48f; --accent:#86b892; --accent-soft:#26352a; --warn:#e2a95c; --warn-soft:#3a2e1c;
+  --wait:#a3b4d6; --wait-soft:#262c38;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:17px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:32px 64px;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg)}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:32px}
+h1,h2,h3{font-family:var(--font-display); font-weight:400; color:var(--rye); text-wrap:balance; margin:0; line-height:1.2}
+h1{font-size:clamp(2rem, 6vw, 2.8rem)}
+h2{font-size:1.6rem}
+h3{font-size:1.2rem}
+p{margin:0}
+.eyebrow{font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; font-weight:600; color:var(--accent)}
+.lede{font-size:1.1rem; color:var(--muted); max-width:62ch}
+header{display:flex; flex-direction:column; gap:12px}
+section{display:flex; flex-direction:column; gap:16px}
+.mono{font-family:var(--font-mono); font-size:.9em; font-variant-numeric:tabular-nums}
+
+/* Tabs */
+.tabs{position:sticky; top:env(safe-area-inset-top, 0px); z-index:6; background:var(--bg); padding-block:10px; display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line)}
+.tabs button{font:inherit; font-weight:600; font-size:.95rem; padding:8px 16px; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--rye); border-color:var(--rye); color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.recipe{display:flex; flex-direction:column; gap:36px}
+
+/* Facts */
+.facts{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.facts div{background:var(--surface); padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0}
+.facts b{font-family:var(--font-display); font-weight:400; font-size:1.2rem; color:var(--rye)}
+.facts span{font-size:.82rem; color:var(--muted)}
+@media (max-width:600px){.facts{grid-template-columns:1fr 1fr}}
+
+/* Ingredients table */
+.table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+table{width:100%; border-collapse:collapse; font-size:.95rem}
+th,td{text-align:left; padding:10px 14px; border-top:1px solid var(--line); vertical-align:top}
+thead th{border-top:none; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600}
+td.num{font-family:var(--font-mono); font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--rye)}
+td.cup{color:var(--muted); white-space:nowrap}
+.tfoot td{font-size:.85rem; color:var(--muted)}
+
+/* Equipment list */
+.kit{display:grid; grid-template-columns:1fr 1fr; gap:6px 24px; padding:0; margin:0; list-style:none}
+.kit li{padding-left:18px; position:relative}
+.kit li::before{content:""; position:absolute; left:0; top:.65em; width:7px; height:7px; border-radius:50%; background:var(--accent)}
+@media (max-width:520px){.kit{grid-template-columns:1fr}}
+
+/* Schedule */
+.schedule{display:flex; flex-direction:column; border-left:2px solid var(--line); margin-left:6px}
+.slot{display:grid; grid-template-columns:110px 1fr; gap:14px; padding:8px 0 8px 18px; position:relative}
+.slot::before{content:""; position:absolute; left:-7px; top:15px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--rye)}
+.slot.day::before{background:var(--rye)}
+.slot time{font-family:var(--font-mono); font-size:.88rem; color:var(--rye); font-variant-numeric:tabular-nums; padding-top:2px}
+.slot.day time{font-family:var(--font-body); font-weight:700; text-transform:uppercase; letter-spacing:.08em; font-size:.78rem}
+.slot p{min-width:0}
+@media (max-width:480px){.slot{grid-template-columns:1fr; gap:0}}
+
+/* Steps */
+.progress{display:flex; align-items:center; gap:12px}
+.bar{flex:1; height:8px; background:var(--line); border-radius:99px; overflow:hidden}
+.bar span{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+.progress p{font-size:.85rem; color:var(--muted); white-space:nowrap}
+.progress button{font:inherit; font-size:.8rem; color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; counter-reset:step}
+.step{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; display:grid; grid-template-columns:36px 1fr; gap:14px; counter-increment:step}
+.step.done{opacity:.6}
+.step .n{width:36px; height:36px; border-radius:50%; border:2px solid var(--rye); display:grid; place-items:center; font-family:var(--font-display); color:var(--rye)}
+.step .n::before{content:counter(step)}
+.step.done .n{background:var(--accent); border-color:var(--accent)}
+.step.done .n::before{content:""; width:7px; height:13px; border:solid var(--surface); border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-1px,-2px)}
+.step-body{display:flex; flex-direction:column; gap:8px; min-width:0}
+.step-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px}
+.chip{font-size:.72rem; font-weight:600; letter-spacing:.04em; padding:2px 9px; border-radius:99px; white-space:nowrap}
+.chip.hands{background:var(--accent-soft); color:var(--accent)}
+.chip.wait{background:var(--wait-soft); color:var(--wait)}
+.step ul{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:4px}
+.step .look{font-size:.92rem; color:var(--muted)}
+.step .look strong{color:var(--ink); font-weight:600}
+.check{display:flex; gap:10px; align-items:center; font-size:.88rem; color:var(--muted); cursor:pointer; margin-top:4px; width:fit-content}
+.check input{appearance:none; width:20px; height:20px; border:2px solid var(--muted); border-radius:5px; display:grid; place-items:center; cursor:pointer; background:var(--surface); margin:0}
+.check input:checked{background:var(--accent); border-color:var(--accent)}
+.check input:checked::after{content:""; width:5px; height:10px; border:solid var(--surface); border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px)}
+.check input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.note{border-left:3px solid var(--warn); background:var(--warn-soft); padding:12px 14px; border-radius:0 8px 8px 0; font-size:.95rem}
+.note strong{color:var(--warn)}
+
+/* Shape diagram */
+.shape{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px}
+.shape figure{margin:0; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:8px}
+.shape svg{width:100%; max-width:140px; height:auto}
+.shape figcaption{font-size:.82rem; color:var(--muted); text-align:center}
+@media (max-width:480px){.shape{grid-template-columns:1fr}}
+
+.trouble{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface); margin:0}
+.trouble div{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:16px; padding:12px 16px; border-top:1px solid var(--line)}
+.trouble div:first-child{border-top:none}
+.trouble dt{font-weight:600}
+.trouble dd{margin:0; color:var(--muted)}
+@media (max-width:520px){.trouble div{grid-template-columns:1fr; gap:2px}}
+
+footer{font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Sourdough · beginner recipes</p>
+    <h1>First Sourdough Bakes</h1>
+    <p class="lede">Four recipes for your revived starter: a classic round loaf baked in a pot, soft sourdough pretzels, crunchy hard pretzels, and a cinnamon babka. Use them once your starter doubles reliably within 4–8 hours of a feeding.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Recipes">
+    <button type="button" role="tab" id="tab-loaf" aria-controls="loaf" aria-selected="true">First loaf</button>
+    <button type="button" role="tab" id="tab-pretzels" aria-controls="pretzels" aria-selected="false">Soft Pretzels</button>
+    <button type="button" role="tab" id="tab-hard" aria-controls="hard" aria-selected="false">Hard Pretzels</button>
+    <button type="button" role="tab" id="tab-babka" aria-controls="babka" aria-selected="false">Cinnamon Babka</button>
+  </nav>
+
+  <!-- ============ LOAF ============ -->
+  <div class="recipe" id="loaf" role="tabpanel" aria-labelledby="tab-loaf">
+    <section>
+      <h2>Your first loaf</h2>
+      <p>A simple country loaf. The dough is on the firmer side so it's easier to handle while you learn. It's spread over two days, but most of that time is waiting. Hands-on time is about 45 minutes in total.</p>
+      <div class="facts">
+        <div><b>1 loaf</b><span>About 900 g baked</span></div>
+        <div><b>~45 min</b><span>Hands-on time</span></div>
+        <div><b>2 days</b><span>Start to slice</span></div>
+        <div><b>70%</b><span>Hydration, easy to handle</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ingredients</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ingredient</th><th>Weight</th><th>Roughly</th><th>Baker's %</th></tr></thead>
+          <tbody>
+            <tr><td>Bread flour <span style="color:var(--muted)">(or 450 g bread + 50 g whole wheat)</span></td><td class="num">500 g</td><td class="cup">4 cups</td><td class="num">100%</td></tr>
+            <tr><td>Lukewarm water</td><td class="num">350 g</td><td class="cup">1½ cups</td><td class="num">70%</td></tr>
+            <tr><td>Active starter, at its peak</td><td class="num">100 g</td><td class="cup">½ cup</td><td class="num">20%</td></tr>
+            <tr><td>Fine salt</td><td class="num">10 g</td><td class="cup">1¾ tsp</td><td class="num">2%</td></tr>
+            <tr class="tfoot"><td colspan="4">Plus rice flour or regular flour for dusting the bowl. A scale really matters for bread; cup amounts can be off by 20% or more.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>Equipment</h3>
+      <ul class="kit">
+        <li>Kitchen scale</li>
+        <li>Large mixing bowl</li>
+        <li>Dutch oven or heavy lidded pot that can go in a hot oven</li>
+        <li>Medium bowl lined with a clean tea towel (or a proofing basket)</li>
+        <li>Parchment paper</li>
+        <li>Razor blade or very sharp knife</li>
+        <li>Oven mitts that cover your wrists</li>
+        <li>Cooling rack</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Sample schedule</h3>
+      <p>Shift every time to fit your day. The times assume a kitchen around 24 °C / 75 °F. In a cooler kitchen, each rise takes longer.</p>
+      <div class="schedule">
+        <div class="slot day"><time>Day 1</time><p></p></div>
+        <div class="slot"><time>9:00 pm *</time><p>Feed starter the night before (step 1)</p></div>
+        <div class="slot day"><time>Day 2</time><p></p></div>
+        <div class="slot"><time>8:00 am</time><p>Mix flour and water, rest</p></div>
+        <div class="slot"><time>9:00 am</time><p>Add starter and salt</p></div>
+        <div class="slot"><time>9:30–11:00</time><p>Four sets of stretch-and-folds</p></div>
+        <div class="slot"><time>11:00–2:00</time><p>Leave it to rise (bulk rise)</p></div>
+        <div class="slot"><time>2:00 pm</time><p>Pre-shape, rest, then shape</p></div>
+        <div class="slot"><time>2:45 pm</time><p>Into the fridge overnight</p></div>
+        <div class="slot day"><time>Day 3</time><p></p></div>
+        <div class="slot"><time>8:00 am</time><p>Preheat oven and pot</p></div>
+        <div class="slot"><time>9:00 am</time><p>Score and bake</p></div>
+        <div class="slot"><time>9:45 am</time><p>Cool for at least 1 hour, then slice</p></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted)">* If your starter peaks fast (in 4 hours or so), feed it at 4:00 am, or keep it on the counter overnight in a cooler spot.</p>
+    </section>
+
+    <section>
+      <h3>Step by step</h3>
+      <div class="progress"><div class="bar"><span data-bar="loaf"></span></div><p data-count="loaf">0 of 0 done</p><button type="button" data-reset="loaf">Clear ticks</button></div>
+      <ol class="steps" data-group="loaf">
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Feed the starter</h3><span class="chip hands">5 min</span><span class="chip wait">wait 8–12 hr</span></div>
+          <p>The night before, make enough starter for the recipe plus some to keep. Mix <span class="mono">40 g</span> starter + <span class="mono">40 g</span> flour + <span class="mono">40 g</span> water. That gives 120 g: 100 g for the dough, 20 g to keep feeding.</p>
+          <p class="look"><strong>Ready when:</strong> doubled, domed, and bubbly all through. Use it at this peak, before it sinks.</p>
+          <label class="check"><input type="checkbox" id="l1">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Mix flour and water</h3><span class="chip hands">5 min</span><span class="chip wait">rest 30–60 min</span></div>
+          <p>In the large bowl, mix the 500 g flour with 325 g of the water (keep the last 25 g aside). Stir with your hand or a spoon until no dry flour is left. Cover and rest.</p>
+          <p class="look"><strong>Why:</strong> resting lets the flour soak up the water, so the dough gets smoother and stretchier with no kneading.</p>
+          <label class="check"><input type="checkbox" id="l2">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Add starter and salt</h3><span class="chip hands">5 min</span></div>
+          <p>Add 100 g starter on top of the dough. Sprinkle over the 10 g salt and the remaining 25 g water. Wet your hand and squeeze the dough through your fingers, then fold it over itself, for 2–3 minutes until everything is mixed in.</p>
+          <p class="look"><strong>Tip:</strong> keep a bowl of water nearby. A wet hand doesn't stick; a floured hand does.</p>
+          <label class="check"><input type="checkbox" id="l3">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Stretch and fold, four times</h3><span class="chip hands">1 min each</span><span class="chip wait">30 min apart</span></div>
+          <p>This builds strength instead of kneading. Every 30 minutes, for four rounds:</p>
+          <ul>
+            <li>With a wet hand, grab one side of the dough, stretch it up until it resists, and fold it over the top.</li>
+            <li>Turn the bowl a quarter turn and repeat. Do all four sides.</li>
+            <li>Cover the bowl again.</li>
+          </ul>
+          <p class="look"><strong>What you'll notice:</strong> shaggy and sticky at first, then smoother and stretchier with each round.</p>
+          <label class="check"><input type="checkbox" id="l4">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Let it rise (bulk rise)</h3><span class="chip wait">2–4 hr more</span></div>
+          <p>Leave the covered bowl in a warm spot. Don't go by the clock alone; go by how it looks. From when you added the starter, this usually takes 4–6 hours in total.</p>
+          <p class="look"><strong>Ready when:</strong> grown by about half (50–75%), with a domed, slightly puffy top, bubbles on the sides and surface, and it jiggles like set jelly when you shake the bowl.</p>
+          <p class="note"><strong>Most common beginner mistake:</strong> stopping too early. An under-risen dough bakes into a dense, gummy loaf. If unsure, give it another 30 minutes.</p>
+          <label class="check"><input type="checkbox" id="l5">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Pre-shape</h3><span class="chip hands">2 min</span><span class="chip wait">rest 20–30 min</span></div>
+          <p>Tip the dough onto an unfloured counter. Using a dough scraper or your wet hand, push and turn it into a rough ball. Leave it uncovered to relax.</p>
+          <label class="check"><input type="checkbox" id="l6">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Shape and put in the bowl</h3><span class="chip hands">5 min</span></div>
+          <p>Dust the towel-lined bowl generously with rice flour (it stops sticking better than wheat flour).</p>
+          <div class="shape" aria-label="Shaping in three moves">
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="50" rx="44" ry="30" fill="none" stroke="var(--rye)" stroke-width="3"/><path d="M60 20 V8 M52 14 L60 6 L68 14" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>
+              <figcaption>1 · Flip it floured side down. Fold the bottom third up.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="48" rx="36" ry="28" fill="none" stroke="var(--rye)" stroke-width="3"/><path d="M12 48 H24 M18 42 L26 48 L18 54 M108 48 H96 M102 42 L94 48 L102 54" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>
+              <figcaption>2 · Fold the left and right sides into the middle.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="46" r="28" fill="none" stroke="var(--rye)" stroke-width="3"/><path d="M60 82 A40 40 0 0 1 22 50" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><path d="M16 56 L22 48 L30 54" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>
+              <figcaption>3 · Roll it up from the top, then drag it toward you to tighten.</figcaption>
+            </figure>
+          </div>
+          <p>Lift it with the scraper and place it in the bowl <strong>smooth side down</strong>, seam side up. Pinch the seam closed.</p>
+          <label class="check"><input type="checkbox" id="l7">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Chill overnight</h3><span class="chip wait">8–16 hr</span></div>
+          <p>Cover the bowl with a plastic bag or shower cap and put it in the fridge. The cold slows the rise, builds flavor, and makes the dough much easier to score.</p>
+          <label class="check"><input type="checkbox" id="l8">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Preheat oven and pot</h3><span class="chip wait">45–60 min</span></div>
+          <p>Put the Dutch oven, with its lid on, into the oven. Heat to <span class="mono">250 °C / 480 °F</span>. Leave the dough in the fridge until the oven is ready.</p>
+          <label class="check"><input type="checkbox" id="l9">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Score and bake</h3><span class="chip hands">3 min</span><span class="chip wait">40–45 min</span></div>
+          <ul>
+            <li>Cut a piece of parchment a little larger than the loaf. Turn the dough out of the bowl onto it, smooth side up.</li>
+            <li>Make one confident slash across the top, about 1 cm (½ inch) deep, with the razor held at a slight angle.</li>
+            <li>Using the parchment as a sling, lower the loaf into the hot pot. Put the lid on. <strong>The pot is extremely hot, use thick oven mitts.</strong></li>
+            <li>Bake 20 minutes with the lid on.</li>
+            <li>Remove the lid, turn the oven down to <span class="mono">230 °C / 450 °F</span>, and bake 20–25 minutes more.</li>
+          </ul>
+          <p class="look"><strong>Done when:</strong> deep golden brown, darker than you think. It sounds hollow when tapped underneath, or reads 96–99 °C / 205–210 °F inside.</p>
+          <label class="check"><input type="checkbox" id="l10">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Cool before slicing</h3><span class="chip wait">at least 1 hr</span></div>
+          <p>Move it to a rack. It's still cooking inside. Slicing early makes the middle gummy. You may hear the crust crackle as it cools.</p>
+          <label class="check"><input type="checkbox" id="l11">Done</label>
+        </div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>How did it turn out?</h3>
+      <dl class="trouble">
+        <div><dt>Flat and spread out</dt><dd>Usually the bulk rise went too long, or shaping wasn't tight enough. Next time, end the bulk rise a little sooner and shape more firmly.</dd></div>
+        <div><dt>Dense with a few big holes, gummy</dt><dd>Under-risen. Let the bulk rise go longer, or make sure your starter is at its peak when you use it.</dd></div>
+        <div><dt>Stuck to the bowl</dt><dd>Use more rice flour on the towel next time.</dd></div>
+        <div><dt>Pale crust</dt><dd>Bake longer with the lid off, until deep brown.</dd></div>
+        <div><dt>Bottom burnt</dt><dd>Put a baking sheet on the rack below the pot for the lid-off part.</dd></div>
+      </dl>
+      <p>Your first loaf doesn't need to be perfect. Even a flat loaf usually tastes great. Each bake teaches you what "ready" looks like in your kitchen.</p>
+    </section>
+  </div>
+
+  <!-- ============ PRETZELS ============ -->
+  <div class="recipe" id="pretzels" role="tabpanel" aria-labelledby="tab-pretzels" hidden>
+    <section>
+      <h2>Sourdough soft pretzels</h2>
+      <p>Chewy, salty, deep brown pretzels with a gentle tang. The dough is stiff and easy to handle, so this is a forgiving first project. A quick dip in a baking soda bath gives them their classic color and flavor.</p>
+      <div class="facts">
+        <div><b>8 pretzels</b><span>About 110 g of dough each</span></div>
+        <div><b>~1 hr</b><span>Hands-on time</span></div>
+        <div><b>6–8 hr</b><span>Same day, or overnight</span></div>
+        <div><b>15 min</b><span>In the oven</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ingredients</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dough</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>All-purpose or bread flour</td><td class="num">500 g</td><td class="cup">4 cups</td></tr>
+            <tr><td>Warm water or milk</td><td class="num">250 g</td><td class="cup">1 cup + 1 tbsp</td></tr>
+            <tr><td>Active starter, at its peak</td><td class="num">100 g</td><td class="cup">½ cup</td></tr>
+            <tr><td>Soft unsalted butter</td><td class="num">30 g</td><td class="cup">2 tbsp</td></tr>
+            <tr><td>Brown sugar or honey</td><td class="num">20 g</td><td class="cup">1½ tbsp</td></tr>
+            <tr><td>Fine salt</td><td class="num">10 g</td><td class="cup">1¾ tsp</td></tr>
+          </tbody>
+          <thead><tr><th>Bath and topping</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>Water</td><td class="num">2 L</td><td class="cup">8½ cups</td></tr>
+            <tr><td>Baking soda</td><td class="num">100 g</td><td class="cup">½ cup</td></tr>
+            <tr><td>Coarse or pretzel salt</td><td class="num">—</td><td class="cup">for sprinkling</td></tr>
+            <tr><td>Melted butter (optional)</td><td class="num">30 g</td><td class="cup">2 tbsp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>Equipment</h3>
+      <ul class="kit">
+        <li>Kitchen scale</li>
+        <li>Large bowl, or a stand mixer with dough hook</li>
+        <li>2 baking sheets lined with parchment</li>
+        <li>Wide pot, at least 4 L, for the bath</li>
+        <li>Slotted spatula or spoon</li>
+        <li>Sharp knife or razor</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Two ways to time it</h3>
+      <div class="schedule">
+        <div class="slot day"><time>Same day</time><p></p></div>
+        <div class="slot"><time>8:00 am</time><p>Mix and knead the dough</p></div>
+        <div class="slot"><time>8:20–1:00</time><p>Let it rise</p></div>
+        <div class="slot"><time>1:00 pm</time><p>Shape, rest, chill</p></div>
+        <div class="slot"><time>2:30 pm</time><p>Dip and bake. Eat warm.</p></div>
+        <div class="slot day"><time>Overnight</time><p></p></div>
+        <div class="slot"><time>Afternoon</time><p>Mix, knead, rise 4–5 hours</p></div>
+        <div class="slot"><time>Evening</time><p>Shape, cover, fridge overnight</p></div>
+        <div class="slot"><time>Next morning</time><p>Dip straight from the fridge and bake</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Step by step</h3>
+      <div class="progress"><div class="bar"><span data-bar="pretzels"></span></div><p data-count="pretzels">0 of 0 done</p><button type="button" data-reset="pretzels">Clear ticks</button></div>
+      <ol class="steps" data-group="pretzels">
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Feed the starter</h3><span class="chip hands">5 min</span><span class="chip wait">wait 4–12 hr</span></div>
+          <p>Mix <span class="mono">40 g</span> starter + <span class="mono">40 g</span> flour + <span class="mono">40 g</span> water. Use 100 g once it has doubled; keep the rest.</p>
+          <label class="check"><input type="checkbox" id="p1">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Mix and knead</h3><span class="chip hands">10–12 min</span></div>
+          <p>Put all the dough ingredients in the bowl. Stir until it comes together, then knead on the counter for 8–10 minutes (or 6–8 minutes in a mixer on low).</p>
+          <p class="look"><strong>Ready when:</strong> smooth, firm, and not sticky, like play dough. It's meant to be stiffer than bread dough. Don't add extra flour.</p>
+          <label class="check"><input type="checkbox" id="p2">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Let it rise</h3><span class="chip wait">4–5 hr</span></div>
+          <p>Put the dough in a lightly oiled bowl, cover, and leave in a warm spot.</p>
+          <p class="look"><strong>Ready when:</strong> about 50% bigger and a little puffy. It won't double; that's fine.</p>
+          <label class="check"><input type="checkbox" id="p3">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Divide</h3><span class="chip hands">5 min</span><span class="chip wait">rest 15 min</span></div>
+          <p>Cut the dough into 8 equal pieces, about <span class="mono">110 g</span> each. Roll each into a short log, cover with a towel, and rest so they're easier to stretch.</p>
+          <label class="check"><input type="checkbox" id="p4">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Roll and twist</h3><span class="chip hands">15 min</span></div>
+          <p>Work on an <strong>unfloured</strong> counter; the dough needs a bit of grip to roll.</p>
+          <div class="shape" aria-label="Pretzel shaping in three moves">
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 45 Q60 35 110 45" fill="none" stroke="var(--rye)" stroke-width="7" stroke-linecap="round"/><path d="M48 62 H30 M36 56 L28 62 L36 68 M72 62 H90 M84 56 L92 62 L84 68" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>
+              <figcaption>1 · Roll into a rope about 60 cm (24 in) long, thicker in the middle.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 80 Q10 20 60 15 Q110 20 100 80" fill="none" stroke="var(--rye)" stroke-width="7" stroke-linecap="round"/></svg>
+              <figcaption>2 · Make a U shape with the ends pointing toward you.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 22 Q20 10 18 45 Q20 75 45 72 L80 40 M60 22 Q100 10 102 45 Q100 75 75 72 L40 40" fill="none" stroke="var(--rye)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <figcaption>3 · Cross the ends twice, then press them onto the bottom of the U.</figcaption>
+            </figure>
+          </div>
+          <p>Place on the parchment-lined sheets, 4 per sheet, with space between.</p>
+          <label class="check"><input type="checkbox" id="p5">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Rest, then chill</h3><span class="chip wait">30 min + 30 min</span></div>
+          <p>Leave them covered on the counter for 30 minutes to puff a little. Then put the trays in the fridge, uncovered, for 30 minutes (or covered overnight). Cold pretzels hold their shape in the bath.</p>
+          <p>While they chill, heat the oven to <span class="mono">220 °C / 425 °F</span>.</p>
+          <label class="check"><input type="checkbox" id="p6">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Baking soda bath</h3><span class="chip hands">10 min</span></div>
+          <ul>
+            <li>Bring the 2 L water to a boil in the wide pot. Add the baking soda <strong>slowly</strong>; it will foam up.</li>
+            <li>Turn it down to a gentle simmer.</li>
+            <li>Lower 1–2 pretzels in, top side down, for 20–30 seconds. Flip and give the other side 20–30 seconds.</li>
+            <li>Lift out with the slotted spatula, let it drip, and put it back on the parchment.</li>
+          </ul>
+          <p class="note"><strong>Be careful:</strong> the water is boiling and can splash. Keep children away from the stove for this step.</p>
+          <label class="check"><input type="checkbox" id="p7">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Salt, slash and bake</h3><span class="chip hands">5 min</span><span class="chip wait">12–15 min</span></div>
+          <p>While they're still damp, sprinkle with coarse salt. Cut one shallow slash across the thick bottom part. Bake 12–15 minutes, turning the trays halfway.</p>
+          <p class="look"><strong>Done when:</strong> deep, shiny mahogany brown all over.</p>
+          <label class="check"><input type="checkbox" id="p8">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Butter and eat</h3><span class="chip hands">2 min</span></div>
+          <p>Brush with melted butter if you like. Best eaten warm, the same day. Mustard or cheese sauce on the side.</p>
+          <label class="check"><input type="checkbox" id="p9">Done</label>
+        </div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>Variations and tips</h3>
+      <dl class="trouble">
+        <div><dt>Pretzel bites</dt><dd>Roll ropes, cut into 3 cm (1¼ in) pieces, dip, and bake 10–12 minutes.</dd></div>
+        <div><dt>Cinnamon sugar</dt><dd>Skip the salt. After baking, brush with butter and roll in 100 g sugar mixed with 1 tbsp cinnamon.</dd></div>
+        <div><dt>Everything topping</dt><dd>Use everything-bagel seasoning instead of salt.</dd></div>
+        <div><dt>Leftovers</dt><dd>Store loosely wrapped (not airtight, the salt melts). Reheat at 180 °C / 350 °F for 5 minutes.</dd></div>
+        <div><dt>Pale pretzels</dt><dd>Dip a little longer next time, and bake until truly dark.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- ============ HARD PRETZELS ============ -->
+  <div class="recipe" id="hard" role="tabpanel" aria-labelledby="tab-hard" hidden>
+    <section>
+      <h2>Sourdough hard pretzels</h2>
+      <p>Thick, dark, extra-crunchy hard pretzels in the Pennsylvania Dutch style: hand-twisted, heavily salted, with a deep malty flavor and a clean snap. The secret is a very stiff dough, a longer dip in the baking soda bath, and a long, slow second bake that dries them all the way through.</p>
+      <div class="facts">
+        <div><b>~24 pretzels</b><span>About 35 g of dough each</span></div>
+        <div><b>~1½ hr</b><span>Hands-on time</span></div>
+        <div><b>6–8 hr</b><span>Same day, or overnight</span></div>
+        <div><b>2–3 weeks</b><span>Keeps in an airtight tin</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ingredients</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dough</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>All-purpose flour</td><td class="num">500 g</td><td class="cup">4 cups</td></tr>
+            <tr><td>Warm water</td><td class="num">200 g</td><td class="cup">¾ cup + 1 tbsp</td></tr>
+            <tr><td>Active starter, at its peak</td><td class="num">100 g</td><td class="cup">½ cup</td></tr>
+            <tr><td>Soft unsalted butter</td><td class="num">30 g</td><td class="cup">2 tbsp</td></tr>
+            <tr><td>Barley malt syrup <span style="color:var(--muted)">(or brown sugar)</span></td><td class="num">15 g</td><td class="cup">2 tsp</td></tr>
+            <tr><td>Fine salt</td><td class="num">8 g</td><td class="cup">1½ tsp</td></tr>
+          </tbody>
+          <thead><tr><th>Bath and topping</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>Water</td><td class="num">2 L</td><td class="cup">8½ cups</td></tr>
+            <tr><td>Baking soda</td><td class="num">120 g</td><td class="cup">½ cup + 1 tbsp</td></tr>
+            <tr><td>Coarse or pretzel salt</td><td class="num">—</td><td class="cup">a generous amount</td></tr>
+          </tbody>
+          <tbody><tr class="tfoot"><td colspan="3">Barley malt syrup gives the classic malty taste and darker color. Look for it near the honey or in health food stores. Brown sugar works fine too.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>Equipment</h3>
+      <ul class="kit">
+        <li>Kitchen scale</li>
+        <li>Large bowl, or a stand mixer with dough hook</li>
+        <li>2–3 baking sheets lined with parchment</li>
+        <li>Wide pot, at least 4 L, for the bath</li>
+        <li>Slotted spatula or spoon</li>
+        <li>Airtight tin or jar for storing</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Two ways to time it</h3>
+      <div class="schedule">
+        <div class="slot day"><time>Same day</time><p></p></div>
+        <div class="slot"><time>9:00 am</time><p>Mix and knead the dough</p></div>
+        <div class="slot"><time>9:20–12:00</time><p>Let it rest and rise a little</p></div>
+        <div class="slot"><time>12:00 pm</time><p>Shape all 24, then chill</p></div>
+        <div class="slot"><time>1:30 pm</time><p>Dip and bake</p></div>
+        <div class="slot"><time>2:00–3:30</time><p>Slow-dry in a low oven</p></div>
+        <div class="slot day"><time>Overnight</time><p></p></div>
+        <div class="slot"><time>Afternoon</time><p>Mix, knead, rest 2–3 hours</p></div>
+        <div class="slot"><time>Evening</time><p>Shape, cover, fridge overnight</p></div>
+        <div class="slot"><time>Next morning</time><p>Dip straight from the fridge, bake, and dry</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Step by step</h3>
+      <div class="progress"><div class="bar"><span data-bar="hard"></span></div><p data-count="hard">0 of 0 done</p><button type="button" data-reset="hard">Clear ticks</button></div>
+      <ol class="steps" data-group="hard">
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Feed the starter</h3><span class="chip hands">5 min</span><span class="chip wait">wait 4–12 hr</span></div>
+          <p>Mix <span class="mono">40 g</span> starter + <span class="mono">40 g</span> flour + <span class="mono">40 g</span> water. Use 100 g once it has doubled; keep the rest.</p>
+          <label class="check"><input type="checkbox" id="h1">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Mix and knead a stiff dough</h3><span class="chip hands">12–15 min</span></div>
+          <p>Put all the dough ingredients in the bowl and stir until it comes together. It will seem too dry at first; keep going. Knead on the counter for 10–12 minutes (or 8 minutes in a mixer on low).</p>
+          <p class="look"><strong>Ready when:</strong> smooth, firm and dry to the touch, much stiffer than the soft pretzel dough. Don't add more water unless there's still loose dry flour after 3 minutes of kneading, and then only a teaspoon at a time.</p>
+          <label class="check"><input type="checkbox" id="h2">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Rest and rise a little</h3><span class="chip wait">2–3 hr</span></div>
+          <p>Put the dough in a lightly oiled bowl, cover, and leave in a warm spot.</p>
+          <p class="look"><strong>Ready when:</strong> slightly puffy and about a quarter bigger. Hard pretzels need only a small rise. Too much rise makes them airy instead of crunchy.</p>
+          <label class="check"><input type="checkbox" id="h3">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Divide</h3><span class="chip hands">10 min</span><span class="chip wait">rest 10 min</span></div>
+          <p>Cut the dough into 24 equal pieces, about <span class="mono">35 g</span> each. Roll each into a short log and keep them covered with a towel so they don't dry out.</p>
+          <label class="check"><input type="checkbox" id="h4">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Roll and twist</h3><span class="chip hands">25–30 min</span></div>
+          <p>On an <strong>unfloured</strong> counter, roll each piece into an even rope about <span class="mono">40 cm</span> (16 in) long and about as thick as your little finger. Keep it the same thickness end to end, so it dries evenly.</p>
+          <p>Twist exactly like the soft pretzels: make a U, cross the ends twice, and press them onto the bottom of the U. Press firmly so they don't unravel in the bath.</p>
+          <p>Place on the parchment-lined sheets. They don't spread much, so they can sit close together.</p>
+          <label class="check"><input type="checkbox" id="h5">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Chill</h3><span class="chip wait">45 min, or overnight</span></div>
+          <p>Put the trays in the fridge, uncovered, for 45 minutes (or covered overnight). The surface dries a little, which gives a shinier, harder crust.</p>
+          <p>While they chill, heat the oven to <span class="mono">200 °C / 400 °F</span>.</p>
+          <label class="check"><input type="checkbox" id="h6">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Baking soda bath</h3><span class="chip hands">15 min</span></div>
+          <ul>
+            <li>Bring the 2 L water to a boil in the wide pot. Add the baking soda <strong>slowly</strong>; it will foam up.</li>
+            <li>Turn it down to a gentle simmer.</li>
+            <li>Dip 3–4 pretzels at a time for <strong>45 seconds</strong>, flipping halfway. This is longer than for soft pretzels, which gives the darker color.</li>
+            <li>Lift out with the slotted spatula, let them drip, and put them back on the parchment.</li>
+          </ul>
+          <p class="note"><strong>Be careful:</strong> the water is boiling and can splash. Keep children away from the stove for this step.</p>
+          <label class="check"><input type="checkbox" id="h7">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Salt and bake</h3><span class="chip hands">5 min</span><span class="chip wait">15–18 min</span></div>
+          <p>While they're still damp, sprinkle generously with coarse salt. Bake 15–18 minutes, turning the trays halfway.</p>
+          <p class="look"><strong>Ready for drying when:</strong> deep, glossy brown. They'll still be a little soft inside at this point.</p>
+          <label class="check"><input type="checkbox" id="h8">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Slow-dry until crunchy</h3><span class="chip wait">60–90 min</span></div>
+          <p>This is what turns them from soft to hard. Turn the oven down to <span class="mono">120 °C / 250 °F</span>, leave the door open for a minute to cool it faster, then close it and bake for 60–90 minutes more.</p>
+          <p class="look"><strong>Done when:</strong> take one out, let it cool for 5 minutes, and break it. It should snap cleanly with no soft or chewy middle. If it bends, keep drying and test again every 15 minutes.</p>
+          <p>When they pass, turn the oven off, prop the door open slightly, and let them cool inside the oven.</p>
+          <label class="check"><input type="checkbox" id="h9">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Cool and store</h3><span class="chip wait">1 hr</span></div>
+          <p>Let them cool completely before storing; any warmth left inside turns into moisture and makes them go soft. Keep in an airtight tin or jar for 2–3 weeks.</p>
+          <label class="check"><input type="checkbox" id="h10">Done</label>
+        </div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>Tips</h3>
+      <dl class="trouble">
+        <div><dt>Soft or chewy in the middle</dt><dd>They need more drying time, or the ropes were too thick. Put them back in a 120 °C / 250 °F oven for 20–30 minutes.</dd></div>
+        <div><dt>Went soft after a few days</dt><dd>The container wasn't airtight, or they weren't fully cool. Crisp them up again for 10 minutes at 120 °C / 250 °F.</dd></div>
+        <div><dt>Pale color</dt><dd>Dip longer (up to 60 seconds), and use malt syrup in the dough.</dd></div>
+        <div><dt>Puffy and airy</dt><dd>The dough rose too much. Shorten the rest before shaping.</dd></div>
+        <div><dt>Pretzel rods or sticks</dt><dd>Roll each piece into a straight stick, about 20 cm (8 in) long, and skip the twist.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- ============ BABKA ============ -->
+  <div class="recipe" id="babka" role="tabpanel" aria-labelledby="tab-babka" hidden>
+    <section>
+      <h2>Cinnamon babka</h2>
+      <p>A soft, buttery, enriched bread with ribbons of cinnamon sugar running all the way through, twisted and baked in a loaf pan, then brushed with sugar syrup so it stays moist and shiny. The original recipe uses yeast. A sourdough version, using your starter, is below the ingredients.</p>
+      <div class="facts">
+        <div><b>2 loaves</b><span>9 × 5 in loaf pans</span></div>
+        <div><b>~1 hr</b><span>Hands-on time</span></div>
+        <div><b>5 hr–1 day</b><span>Same day, or chill overnight</span></div>
+        <div><b>35–40 min</b><span>At 175 °C / 350 °F</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ingredients</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dough</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>All-purpose flour, plus extra for dusting</td><td class="num">525 g</td><td class="cup">4⅓ cups</td></tr>
+            <tr><td>Granulated sugar</td><td class="num">75 g</td><td class="cup">⅓ cup + 1 tbsp</td></tr>
+            <tr><td>Instant dry yeast</td><td class="num">10 g</td><td class="cup">1 tbsp</td></tr>
+            <tr><td>Fine sea salt</td><td class="num">—</td><td class="cup">1¼ tsp</td></tr>
+            <tr><td>Eggs, large</td><td class="num">2 + 1 yolk</td><td class="cup"></td></tr>
+            <tr><td>Warm water</td><td class="num">160 ml</td><td class="cup">⅔ cup</td></tr>
+            <tr><td>Unsalted butter, soft or melted</td><td class="num">85 g</td><td class="cup">6 tbsp</td></tr>
+            <tr><td>Vegetable or canola oil</td><td class="num">—</td><td class="cup">for the bowl</td></tr>
+          </tbody>
+          <thead><tr><th>Cinnamon filling</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>Unsalted butter, softened</td><td class="num">150 g</td><td class="cup">10 tbsp</td></tr>
+            <tr><td>Light brown sugar</td><td class="num">150 g</td><td class="cup">¾ cup</td></tr>
+            <tr><td>Ground cinnamon</td><td class="num">—</td><td class="cup">2 tbsp</td></tr>
+          </tbody>
+          <thead><tr><th>Sugar syrup</th><th>Weight</th><th>Roughly</th></tr></thead>
+          <tbody>
+            <tr><td>Water</td><td class="num">120 ml</td><td class="cup">½ cup</td></tr>
+            <tr><td>Granulated sugar</td><td class="num">100 g</td><td class="cup">½ cup</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><strong>Sourdough version (my adaptation, not in the original recipe):</strong> leave out the yeast and use <span class="mono">150 g</span> active starter at its peak instead. Because the starter already contains flour and water, use <span class="mono">450 g</span> flour and <span class="mono">85 ml</span> water. Everything else stays the same. Expect much slower rises: about 4–6 hours for the first rise in a warm spot (or 2 hours on the counter, then overnight in the fridge), and 3–5 hours for the second rise. Go by how it looks, not the clock.</div>
+    </section>
+
+    <section>
+      <h3>Equipment</h3>
+      <ul class="kit">
+        <li>Stand mixer with dough hook (or a big bowl and strong arms)</li>
+        <li>Two 9 × 5 in (23 × 13 cm) loaf pans</li>
+        <li>Parchment paper</li>
+        <li>Rolling pin</li>
+        <li>Offset spatula or butter knife, for spreading</li>
+        <li>Serrated (bread) knife</li>
+        <li>Pastry brush</li>
+        <li>Small saucepan</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Two ways to time it</h3>
+      <div class="schedule">
+        <div class="slot day"><time>Overnight (easier)</time><p></p></div>
+        <div class="slot"><time>Evening</time><p>Mix and knead the dough, then into the fridge</p></div>
+        <div class="slot"><time>Next morning</time><p>Rest 30–60 min, fill, roll, twist</p></div>
+        <div class="slot"><time>+1–1½ hr</time><p>Second rise, then bake 35–40 min</p></div>
+        <div class="slot day"><time>Same day</time><p></p></div>
+        <div class="slot"><time>9:00 am</time><p>Mix and knead</p></div>
+        <div class="slot"><time>9:15–11:00</time><p>First rise until doubled</p></div>
+        <div class="slot"><time>11:00 am</time><p>Fill, roll, twist</p></div>
+        <div class="slot"><time>11:30–1:00</time><p>Second rise</p></div>
+        <div class="slot"><time>1:00 pm</time><p>Bake, syrup, cool</p></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted)">Chilled dough is firmer, so it's much easier to roll and twist. The overnight route is the better choice for a first try.</p>
+    </section>
+
+    <section>
+      <h3>Step by step</h3>
+      <div class="progress"><div class="bar"><span data-bar="babka"></span></div><p data-count="babka">0 of 0 done</p><button type="button" data-reset="babka">Clear ticks</button></div>
+      <ol class="steps" data-group="babka">
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Mix and knead</h3><span class="chip hands">15 min</span></div>
+          <p>In the mixer bowl, stir together the flour, sugar, yeast and salt. Add the eggs, yolk, warm water and butter. Knead with the dough hook on low to medium speed for 10–12 minutes, scraping down the bowl now and then.</p>
+          <p class="look"><strong>Ready when:</strong> smooth and stretchy. It will still be soft and may not pull fully away from the sides of the bowl. That's normal for this dough; don't add extra flour.</p>
+          <label class="check"><input type="checkbox" id="b1">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>First rise</h3><span class="chip wait">1½–2 hr, or overnight</span></div>
+          <p>Put the dough in a large oiled bowl and cover it. Either leave it on the counter until doubled, or put it in the fridge for at least 12 hours.</p>
+          <p class="look"><strong>From the fridge:</strong> let it sit on the counter for 30–60 minutes before rolling, so it's not too stiff.</p>
+          <label class="check"><input type="checkbox" id="b2">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Prepare pans and filling</h3><span class="chip hands">10 min</span></div>
+          <ul>
+            <li>Grease both loaf pans and line them with parchment, leaving some hanging over the sides so you can lift the loaves out.</li>
+            <li>Mix the soft butter, brown sugar and cinnamon until thick and spreadable, like frosting.</li>
+          </ul>
+          <label class="check"><input type="checkbox" id="b3">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Roll out and fill</h3><span class="chip hands">5 min per loaf</span></div>
+          <p>Cut the dough in half. Keep one half covered. On a lightly floured counter, roll the other half into a rectangle about <span class="mono">40 × 30 cm</span> (16 × 12 in), with a long side facing you. Spread half the filling evenly over it, right to the edges.</p>
+          <label class="check"><input type="checkbox" id="b4">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Roll into a log, cut and twist</h3><span class="chip hands">5 min per loaf</span></div>
+          <div class="shape" aria-label="Babka shaping in three moves">
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="30" width="100" height="36" rx="18" fill="none" stroke="var(--rye)" stroke-width="3"/><path d="M28 48 Q60 38 92 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+              <figcaption>1 · Roll up tightly away from you. Pinch the seam and lay it seam side down.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="22" width="100" height="18" rx="9" fill="none" stroke="var(--rye)" stroke-width="3"/><rect x="10" y="52" width="100" height="18" rx="9" fill="none" stroke="var(--rye)" stroke-width="3"/><path d="M8 46 H112" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/></svg>
+              <figcaption>2 · Slice the log in half lengthwise. Turn both halves cut side up.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M14 30 C34 30 34 62 54 62 S74 30 94 30 L106 46" fill="none" stroke="var(--rye)" stroke-width="7" stroke-linecap="round"/><path d="M14 62 C34 62 34 30 54 30 S74 62 94 62 L106 46" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/></svg>
+              <figcaption>3 · Pinch one end together, then cross the halves over each other. Pinch the other end.</figcaption>
+            </figure>
+          </div>
+          <p>Use a serrated knife and gentle sawing so the layers don't squash. Keep the cut sides facing up as you twist; that's what shows the swirls. It will be messy. That's fine.</p>
+          <label class="check"><input type="checkbox" id="b5">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Into the pan, second rise</h3><span class="chip wait">1–1½ hr</span></div>
+          <p>Lift the twist into a loaf pan. Squash it in a little if needed; gaps fill in as it rises. Cover loosely. Repeat steps 4 and 5 with the second half of the dough and filling.</p>
+          <p class="look"><strong>Ready when:</strong> almost doubled and puffy, filling the pan.</p>
+          <p>About 30 minutes into this rise, heat the oven to <span class="mono">175 °C / 350 °F</span>, with a rack in the middle.</p>
+          <label class="check"><input type="checkbox" id="b6">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Bake</h3><span class="chip wait">35–40 min</span></div>
+          <p>Uncover the loaves and bake on the middle rack.</p>
+          <p class="look"><strong>Done when:</strong> deep golden brown, and about <span class="mono">93 °C / 200 °F</span> in the middle if you have a thermometer. If the tops darken too fast, lay a sheet of foil loosely over them for the last 10 minutes.</p>
+          <label class="check"><input type="checkbox" id="b7">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Make the syrup</h3><span class="chip hands">5 min</span></div>
+          <p>While the loaves bake, warm the water and sugar in a small saucepan, stirring, just until the sugar dissolves. Take it off the heat.</p>
+          <label class="check"><input type="checkbox" id="b8">Done</label>
+        </div></li>
+
+        <li class="step"><div class="n"></div><div class="step-body">
+          <div class="step-head"><h3>Syrup and cool</h3><span class="chip hands">2 min</span><span class="chip wait">1 hr</span></div>
+          <p>As soon as the loaves come out of the oven, brush all of the syrup over them. It will look like a lot; it soaks in. Let them cool in the pans until just warm, then lift them out and finish cooling on a rack.</p>
+          <label class="check"><input type="checkbox" id="b9">Done</label>
+        </div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h3>Tips and storage</h3>
+      <dl class="trouble">
+        <div><dt>Keeping</dt><dd>Best within a day. Store airtight at room temperature. Don't refrigerate; it goes stale faster.</dd></div>
+        <div><dt>Freezing</dt><dd>Wrap well and freeze for up to 2 months. Thaw on the counter for about 2 hours, or overnight in the fridge.</dd></div>
+        <div><dt>Filling leaked out</dt><dd>Very common and harmless. Make sure the butter was soft, not melted, and pinch the ends firmly.</dd></div>
+        <div><dt>Doughy in the middle</dt><dd>Bake a little longer. Use a thermometer if you have one.</dd></div>
+        <div><dt>Day-old babka</dt><dd>Toast slices, or use it for French toast.</dd></div>
+      </dl>
+      <p style="font-size:.85rem;color:var(--muted)">Based on the cinnamon babka recipe from <a href="https://prettysimplesweet.com/cinnamon-babka/" style="color:var(--accent)">Pretty. Simple. Sweet.</a> Visit the original for photos and a step-by-step video.</p>
+    </section>
+  </div>
+
+  <footer>Your ticks are saved on this device. Use "Clear ticks" to start fresh for your next bake.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = "first-bakes-v1";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+  // Tabs
+  var tabs = document.querySelectorAll('[role=tab]');
+  function show(id){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    state._tab = id; save();
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.getAttribute('aria-controls')); }); });
+  var start = (location.hash || '').replace('#','');
+  var ids = ['loaf','pretzels','hard','babka'];
+  show(ids.indexOf(start) > -1 ? start : (ids.indexOf(state._tab) > -1 ? state._tab : 'loaf'));
+
+  // Checklists
+  function update(group){
+    var list = document.querySelector('[data-group="'+group+'"]');
+    var boxes = list.querySelectorAll('input[type=checkbox]');
+    var done = 0;
+    boxes.forEach(function(b){ if (b.checked) done++; b.closest('.step').classList.toggle('done', b.checked); });
+    document.querySelector('[data-count="'+group+'"]').textContent = done + " of " + boxes.length + " done";
+    document.querySelector('[data-bar="'+group+'"]').style.width = (done / boxes.length * 100) + "%";
+  }
+  ['loaf','pretzels','hard','babka'].forEach(function(group){
+    var list = document.querySelector('[data-group="'+group+'"]');
+    list.querySelectorAll('input[type=checkbox]').forEach(function(b){
+      b.checked = !!state[b.id];
+      b.addEventListener('change', function(){ state[b.id] = b.checked; save(); update(group); });
+    });
+    var btn = document.querySelector('[data-reset="'+group+'"]');
+    var armed = false;
+    btn.addEventListener('click', function(){
+      if (!armed){ armed = true; btn.textContent = "Tap again to clear"; setTimeout(function(){ armed = false; btn.textContent = "Clear ticks"; }, 3000); return; }
+      armed = false; btn.textContent = "Clear ticks";
+      list.querySelectorAll('input[type=checkbox]').forEach(function(b){ b.checked = false; state[b.id] = false; });
+      save(); update(group);
+    });
+    update(group);
+  });
+})();
+</script>
+
+</body></html>
